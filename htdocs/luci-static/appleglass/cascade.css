@@ -273,6 +273,7 @@ hr { height: 1px; margin: 20px 0; border: 0; background: var(--ag-line); }
 .tabs li, .cbi-tabmenu li { margin: 0; }
 .tabs a, .cbi-tabmenu a { display: block; padding: 8px 14px; border-radius: 999px; color: var(--ag-muted); font-size: .86rem; font-weight: 630; white-space: nowrap; }
 .tabs li.active a, .cbi-tabmenu li.cbi-tab a, .cbi-tabmenu li.active a { background: var(--ag-glass-high); color: var(--ag-text); }
+[data-tab-title]:not([data-tab-active="true"]) { display: none; }
 
 .cbi-map, .cbi-section, .panel, .well, .ifacebox, .zonebadge, .network-status-table {
 	position: relative;
