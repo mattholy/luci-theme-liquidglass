@@ -21,6 +21,7 @@
 	--ag-glint: rgba(255, 255, 255, .25);
 	--ag-lens-shadow: 0 5px 20px rgba(24, 53, 103, .11);
 	--ag-line: rgba(78, 104, 146, .16);
+	--ag-scroll-thumb: color-mix(in srgb, var(--ag-muted) 72%, transparent);
 	--ag-picker-bg: radial-gradient(ellipse at 15% 0%, var(--ag-glint), transparent 68%) color-mix(in srgb, var(--ag-glass-high) 89%, transparent);
 	--ag-picker-filter: blur(18px) saturate(145%);
 	--ag-picker-hover: color-mix(in srgb, var(--ag-accent) 9%, transparent);
@@ -80,6 +81,23 @@
 }
 
 * { box-sizing: border-box; }
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+	@supports (scrollbar-color: auto) {
+		:root { scrollbar-color: var(--ag-scroll-thumb) transparent; }
+		* { scrollbar-width: thin; }
+	}
+	@supports not (scrollbar-color: auto) {
+		::-webkit-scrollbar { width: 10px; height: 10px; }
+		::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+		::-webkit-scrollbar-thumb {
+			border: 2px solid transparent;
+			border-radius: 999px;
+			background: var(--ag-scroll-thumb) padding-box;
+		}
+		::-webkit-scrollbar-button { display: none; }
+	}
+}
 
 html {
 	min-height: 100%;
@@ -195,7 +213,7 @@ a:hover { color: var(--ag-accent-2); }
 	overflow: hidden;
 	border-radius: var(--ag-radius-xl);
 }
-#topmenu { position: relative; z-index: 1; flex: 1; margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; list-style: none; scrollbar-width: thin; scrollbar-color: var(--ag-line) transparent; }
+#topmenu { position: relative; z-index: 1; flex: 1; margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; list-style: none; }
 #topmenu > li { margin: 3px 0; }
 #topmenu a { position: relative; display: flex; align-items: center; min-height: 44px; padding: 9px 12px 9px 43px; border-radius: 14px; color: var(--ag-text); font-size: .92rem; font-weight: 570; transition: background .2s ease, transform .2s ease, color .2s ease; }
 #topmenu > li > a:hover { background: var(--ag-glass-low); transform: translateX(2px); }
@@ -498,6 +516,7 @@ input[type="submit"].hidden { display: none; }
 .modal > h4 { position: sticky; z-index: 3; top: 0; margin: 0; padding: 19px 22px; border-bottom: 1px solid var(--ag-line); background: color-mix(in srgb, var(--ag-glass-high) 88%, transparent); font-size: 1.12rem; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .modal > *:not(h4) { position: relative; z-index: 1; margin-right: 22px; margin-left: 22px; }
 .modal > .cbi-section, .modal > .cbi-map { margin-top: 20px; }
+.modal:has(> .button-row:last-child) { padding-block-end: 20px; }
 #modal_overlay { display: none; }
 body.modal-overlay-active { overflow: hidden; }
 .modal-overlay-active #modal_overlay { display: block; }
