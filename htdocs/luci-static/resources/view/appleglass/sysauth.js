@@ -9,7 +9,7 @@ return view.extend({
 		const dlg = ui.showModal(
 			_('Welcome back'),
 			Array.from(document.querySelectorAll('section > *')),
-			'login glass-login'
+			'login', 'glass-login'
 		);
 
 		form.addEventListener('keypress', (event) => {
