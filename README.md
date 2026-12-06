@@ -11,6 +11,19 @@
 - 支持减少动态效果和透明度，提供轻模糊和实色回退样式
 - 面向 ucode LuCI（OpenWrt 24.10 / 25.12 及更新版本）
 
+## Release 安装包
+
+在 GitHub 发布 Release 时，Actions 会构建该 Release 标签指向的代码，并把两个安装包附到 **Assets**。
+
+| OpenWrt 系列 | 构建 SDK | 安装包 |
+| --- | --- | --- |
+| 25.12 | 25.12.6 | `.apk` |
+| 24.10 | 24.10.8 | `.ipk` |
+
+本主题只有静态资源和 ucode 模板，包的架构为 `noarch` 或 `all`。请按路由器的 OpenWrt 系列选择格式。建议使用 `v1.2.3` 形式的 Release 标签，包版本会取标签的数字部分。其他标签及测试构建使用提交的 UTC 时间作为包版本。
+
+在 **Actions → Build OpenWrt packages → Run workflow** 可手动试编译，相关源码推送到 `storyline` 时也会自动试编译。测试包可在对应运行记录的 **Artifacts** 下载。
+
 ## 在 OpenWrt 源码中构建
 
 将本目录复制到 LuCI feed：

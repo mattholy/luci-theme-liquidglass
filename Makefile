@@ -8,6 +8,10 @@ LUCI_DEPENDS:=+luci-base
 LUCI_DESCRIPTION:=A responsive liquid-glass theme for the LuCI web interface.
 LUCI_MINIFY_CSS:=0
 
+ifneq ($(LIQUIDGLASS_PACKAGE_VERSION),)
+PKG_VERSION:=$(LIQUIDGLASS_PACKAGE_VERSION)
+endif
+
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=Apple Glass Theme contributors
 

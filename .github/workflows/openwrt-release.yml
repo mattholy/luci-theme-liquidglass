@@ -1,0 +1,98 @@
+name: Build OpenWrt packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [storyline]
+    paths:
+      - .github/workflows/openwrt-release.yml
+      - .github/scripts/build-openwrt.sh
+      - Makefile
+      - 'htdocs/**'
+      - 'root/**'
+      - 'ucode/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: OpenWrt ${{ matrix.openwrt }} (${{ matrix.format }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - openwrt: '25.12.6'
+            format: apk
+            gcc: '14.3.0'
+            sdk_sha256: 1864152619092e781fa36a401960c8e9ae42d6a364c44ee5f0b197ca5f3c0fcc
+            feeds_sha256: 037f68494e8cf059f7cb49dbce7e0f73a3da4db1e73b2b8b7477ff2d2676f40b
+          - openwrt: '24.10.8'
+            format: ipk
+            gcc: '13.3.0'
+            sdk_sha256: ac4a0405d2eea821b06f93c14ba13ffa90ad0457648903df7dde02570027ab21
+            feeds_sha256: 8abf2a8ca51671f8bae637cfc79d8dc2a07d9d5029f1f97c18e46a91d7760da3
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install SDK prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang flex bison g++ gawk gcc-multilib gettext \
+            libncurses-dev libssl-dev python3 python3-setuptools rsync unzip \
+            zlib1g-dev zstd
+
+      - name: Build LuCI package
+        env:
+          OPENWRT_VERSION: ${{ matrix.openwrt }}
+          SDK_GCC_VERSION: ${{ matrix.gcc }}
+          SDK_SHA256: ${{ matrix.sdk_sha256 }}
+          FEEDS_SHA256: ${{ matrix.feeds_sha256 }}
+          PACKAGE_FORMAT: ${{ matrix.format }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PACKAGE_OUTPUT: ${{ runner.temp }}/openwrt-packages
+        run: bash .github/scripts/build-openwrt.sh
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: openwrt-${{ matrix.openwrt }}-${{ matrix.format }}
+          path: ${{ runner.temp }}/openwrt-packages/*.${{ matrix.format }}
+          if-no-files-found: error
+
+  publish:
+    name: Attach packages to the release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: openwrt-*
+          path: packages
+          merge-multiple: true
+
+      - name: Upload both release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s nullglob
+          apk=(packages/*.apk)
+          ipk=(packages/*.ipk)
+          if (( ${#apk[@]} != 1 || ${#ipk[@]} != 1 )); then
+            echo "Expected exactly one APK and one IPK" >&2
+            exit 1
+          fi
+          gh release upload --repo "$GITHUB_REPOSITORY" -- \
+            "$RELEASE_TAG" "${apk[0]}" "${ipk[0]}"
