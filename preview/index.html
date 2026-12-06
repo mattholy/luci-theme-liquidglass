@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Apple Glass · LuCI Preview</title>
+  <link rel="icon" href="../htdocs/luci-static/appleglass/logo.svg">
+  <link rel="stylesheet" href="../htdocs/luci-static/appleglass/cascade.css">
+  <link rel="stylesheet" media="only screen and (max-width: 900px)" href="../htdocs/luci-static/appleglass/mobile.css">
+  <script defer src="../htdocs/luci-static/appleglass/optics.js"></script>
+</head>
+<body data-page="admin-status-overview">
+  <div class="glass-wallpaper" aria-hidden="true"></div>
+  <header class="glass-topbar">
+    <button class="glass-nav-toggle" type="button" aria-label="切换导航" aria-controls="topmenu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a class="brand" href="#"><span class="brand-mark"></span><span class="brand-copy"><strong>OpenWrt</strong><small>OpenWrt · LuCI</small></span></a>
+    <div class="topbar-page"><small>控制中心</small><strong>概览</strong></div>
+    <div id="indicators"><span class="label success">在线</span><span>3 个更新</span></div>
+  </header>
+  <aside class="glass-sidebar">
+    <ul class="nav" id="topmenu" style="display:block">
+      <li class="active menu-item-status"><a href="#">状态</a>
+        <ul class="dropdown-menu" style="display:block"><li class="active"><a href="#">概览</a></li><li><a href="#">实时图表</a></li><li><a href="#">系统日志</a></li></ul>
+      </li>
+      <li class="menu-item-system"><a href="#">系统</a></li>
+      <li class="menu-item-services"><a href="#">服务</a></li>
+      <li class="menu-item-network"><a href="#">网络</a></li>
+      <li class="menu-item-vpn"><a href="#">VPN</a></li>
+    </ul>
+    <ul class="breadcrumb" id="modemenu" style="display:flex"><li class="active"><a href="#">管理</a></li><li><a href="#">退出</a></li></ul>
+  </aside>
+  <div class="glass-scrim"></div>
+  <main id="maincontent" class="container">
+    <div id="tabmenu" style="display:block"><ul class="tabs"><li class="active"><a href="#">概览</a></li><li><a href="#">防火墙</a></li><li><a href="#">路由</a></li></ul></div>
+    <div id="view">
+      <h2>系统概览</h2>
+      <p class="cbi-section-descr">路由器运行状态与关键网络信息。</p>
+      <div class="cbi-section">
+        <h3>设备状态</h3>
+        <div class="table">
+          <div class="tr"><div class="td" data-title="项目">主机名</div><div class="td" data-title="状态"><strong>OpenWrt</strong></div></div>
+          <div class="tr"><div class="td" data-title="项目">运行时间</div><div class="td" data-title="状态">3 天 18 小时 42 分钟</div></div>
+          <div class="tr"><div class="td" data-title="项目">内存</div><div class="td" data-title="状态"><div class="progressbar"><div style="width:62%"><span>62%</span></div></div></div></div>
+        </div>
+      </div>
+      <div class="cbi-section">
+        <h3>网络设置</h3>
+        <div class="cbi-value"><label class="cbi-value-title">接口名称</label><div class="cbi-value-field"><input type="text" value="lan"><span class="cbi-value-description">用于本地网络的逻辑接口名称。</span></div></div>
+        <div class="cbi-value"><label class="cbi-value-title">协议</label><div class="cbi-value-field"><select><option>静态地址</option><option>DHCP 客户端</option></select></div></div>
+        <div class="cbi-value"><label class="cbi-value-title">自动连接</label><div class="cbi-value-field"><input type="checkbox" checked></div></div>
+        <div class="cbi-page-actions"><button class="cbi-button cbi-button-reset">重置</button><button class="cbi-button cbi-button-apply">保存并应用</button></div>
+      </div>
+    </div>
+  </main>
+  <footer class="glass-footer"><span>LuCI · OpenWrt 25.12</span></footer>
+  <script>
+    const query = matchMedia('(prefers-color-scheme: dark)');
+    const appearance = new URLSearchParams(location.search).get('appearance');
+    const apply = event => {
+      const dark = appearance === 'dark' || (appearance !== 'light' && event.matches);
+      document.documentElement.dataset.darkmode = String(dark);
+    };
+    query.addEventListener('change', apply);
+    apply(query);
+
+    const toggle = document.querySelector('.glass-nav-toggle');
+    const setMenu = open => {
+      document.body.classList.toggle('nav-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.onclick = () => setMenu(!document.body.classList.contains('nav-open'));
+    document.querySelector('.glass-scrim').onclick = () => setMenu(false);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape')
+        setMenu(false);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{#
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2012 David Menting <david@nut-bolt.nl>
+ Copyright 2008-2026 Jo-Philipp Wich <jo@mein.io>
+ Copyright 2026 Apple Glass Theme contributors
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+	<head>
+		<meta charset="utf-8">
+		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
+		<script>
+			(function() {
+				var query = window.matchMedia('(prefers-color-scheme: dark)');
+				var apply = function(event) {
+					document.documentElement.setAttribute('data-darkmode', event.matches ? 'true' : 'false');
+				};
+				query.addEventListener('change', apply);
+				apply(query);
+			})();
+		</script>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<meta name="theme-color" content="#dcecff" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+		<meta name="color-scheme" content="light dark">
+		<meta name="darkreader-lock">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v={{ pkgs_update_time }}">
+		<link rel="stylesheet" media="only screen and (max-width: 900px)" href="{{ media }}/mobile.css?v={{ pkgs_update_time }}">
+		<link rel="icon" href="{{ media }}/logo.svg" sizes="any" type="image/svg+xml">
+		<script defer src="{{ media }}/optics.js?v={{ pkgs_update_time }}"></script>
+		{% if (dispatched?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ dispatched.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+	</head>
+	<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
+		<div class="glass-wallpaper" aria-hidden="true"></div>
+		{% if (!blank_page): %}
+		<header class="glass-topbar">
+			<button class="glass-nav-toggle" type="button" aria-label="{{ _('Toggle navigation') }}" aria-controls="topmenu" aria-expanded="false">
+				<span></span><span></span><span></span>
+			</button>
+			<a class="brand" href="{{ dispatcher.build_url('admin/status/overview') }}">
+				<span class="brand-mark" aria-hidden="true"></span>
+				<span class="brand-copy"><strong>{{ striptags(boardinfo.hostname ?? '?') }}</strong><small>OpenWrt · LuCI</small></span>
+			</a>
+			<div class="topbar-page">
+				<small>{{ _('Control Center') }}</small>
+				<strong>{{ dispatched?.title ? _(dispatched.title) : _('Overview') }}</strong>
+			</div>
+			<div id="indicators" class="pull-right"></div>
+		</header>
+		<aside class="glass-sidebar" aria-label="{{ _('Main navigation') }}">
+			<ul class="nav" id="topmenu" style="display:none"></ul>
+			<ul class="breadcrumb" id="modemenu" style="display:none"></ul>
+		</aside>
+		<div class="glass-scrim" aria-hidden="true"></div>
+		<main id="maincontent" class="container">
+			{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+				<div class="alert-message warning">
+					<h4>{{ _('No password set!') }}</h4>
+					<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+					{% if (dispatcher.lookup('admin/system/admin')): %}
+					<div class="right"><a class="btn" href="{{ dispatcher.build_url('admin/system/admin') }}">{{ _('Go to password configuration...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if (boardinfo.rootfs_type == 'initramfs'): %}
+				<div class="alert-message warning">
+					<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+					<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+					{% if (dispatcher.lookup('admin/system/flash')): %}
+					<div class="right"><a class="btn" href="{{ dispatcher.build_url('admin/system/flash') }}">{{ _('Go to firmware upgrade...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+			<noscript>
+				<div class="alert-message warning"><h4>{{ _('JavaScript required!') }}</h4><p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p></div>
+			</noscript>
+			<div id="tabmenu" style="display:none"></div>
+		{% endif %}

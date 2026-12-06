@@ -1,0 +1,74 @@
+# LuCI Apple Glass
+
+一个面向现代 OpenWrt LuCI 的液态玻璃主题。它使用原生 CSS 和少量 LuCI JavaScript，不依赖外部字体、CDN 或运行时网络请求。
+
+## 特性
+
+- 自适应系统浅色 / 深色模式
+- 无描边的导航玻璃以透明底色、低模糊和局部反光呈现，Chromium 浏览器额外启用轻微的边缘折射
+- 桌面端玻璃侧边栏，移动端抽屉导航
+- 覆盖 LuCI 常用表单、表格、状态卡片、弹窗、标签页和登录页
+- 支持减少动态效果和透明度，提供轻模糊和实色回退样式
+- 面向 ucode LuCI（OpenWrt 24.10 / 25.12 及更新版本）
+
+## 在 OpenWrt 源码中构建
+
+将本目录复制到 LuCI feed：
+
+```sh
+cp -r luci-theme-appleglass feeds/luci/themes/
+./scripts/feeds update luci
+./scripts/feeds install luci-theme-appleglass
+make menuconfig
+```
+
+然后在 `LuCI > Themes` 中选择 `luci-theme-appleglass`，再构建：
+
+```sh
+make package/luci-theme-appleglass/compile V=s
+```
+
+## 手动安装（开发测试）
+
+把文件复制到路由器上的对应路径：
+
+```text
+htdocs/*  -> /www/
+ucode/*   -> /usr/share/ucode/luci/
+root/*    -> /
+```
+
+然后执行：
+
+```sh
+uci set luci.themes.AppleGlass='/luci-static/appleglass'
+uci set luci.main.mediaurlbase='/luci-static/appleglass'
+uci commit luci
+rm -f /tmp/luci-indexcache*
+/etc/init.d/uhttpd restart
+```
+
+浏览器端建议执行一次强制刷新。恢复默认主题：
+
+```sh
+uci set luci.main.mediaurlbase='/luci-static/bootstrap'
+uci commit luci
+```
+
+## 目录结构
+
+```text
+htdocs/luci-static/appleglass/                 CSS、图标与玻璃效果脚本
+htdocs/luci-static/resources/                  菜单和登录视图脚本
+ucode/template/themes/appleglass/              LuCI 页面模板
+root/etc/uci-defaults/                         主题注册脚本
+Makefile                                       OpenWrt 软件包定义
+```
+
+## 定制颜色
+
+主要颜色、玻璃透明度、圆角与阴影都位于 `cascade.css` 顶部的 `:root` 和 `:root[data-darkmode="true"]` 变量中。
+
+## 许可
+
+Apache License 2.0。模板与菜单结构参考 OpenWrt LuCI 的 `luci-theme-bootstrap`，保留了原始版权声明。
