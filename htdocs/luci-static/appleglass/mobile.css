@@ -2,13 +2,13 @@
 
 :root {
 	--ag-topbar: 52px;
+	--ag-topbar-inset: max(8px, env(safe-area-inset-top));
 	--ag-sidebar: min(84vw, 310px);
 }
 
 body { padding-bottom: env(safe-area-inset-bottom); }
 
 .glass-topbar {
-	top: max(8px, env(safe-area-inset-top));
 	right: 8px;
 	left: 8px;
 	height: var(--ag-topbar);
@@ -81,7 +81,7 @@ h1 { font-size: 1.8rem; }
 h2 { font-size: 1.35rem; }
 .cbi-section, .panel, .well { margin-bottom: 12px; padding: 15px; border-radius: 18px; }
 
-#tabmenu { margin: 0 -2px 12px; }
+#tabmenu { margin-bottom: 12px; }
 .tabs, .cbi-tabmenu { gap: 3px; margin-bottom: 12px; padding: 4px; }
 .tabs a, .cbi-tabmenu a { padding: 8px 11px; font-size: .82rem; }
 
@@ -91,6 +91,7 @@ h2 { font-size: 1.35rem; }
 .cbi-value-field { width: 100%; }
 input[type="text"], input[type="password"], input[type="email"], input[type="number"], select, textarea, .cbi-dropdown:not(.btn):not(.cbi-button) { width: 100%; min-width: 0; font-size: 16px; }
 .cbi-page-actions, .actions { position: sticky; z-index: 20; bottom: max(6px, env(safe-area-inset-bottom)); flex-wrap: nowrap; margin: 14px -5px -5px; padding: 8px; overflow-x: auto; border: 0; border-radius: 15px; background: var(--ag-glass-high); box-shadow: var(--ag-lens-shadow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.cbi-page-actions:has(> .cbi-dropdown) { flex-wrap: wrap; overflow: visible; }
 .cbi-page-actions .cbi-button, .actions .btn { min-width: max-content; flex: 1; margin: 0; }
 
 .table { display: block; border-spacing: 0; }
