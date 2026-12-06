@@ -24,44 +24,22 @@
 
 普通推送不触发打包。在 **Actions → Build OpenWrt packages → Run workflow** 可手动构建，产物可在对应运行记录的 **Artifacts** 下载。
 
-## 本地构建与实机验证
+## 在 OpenWrt 源码中构建
 
-开发时用本地 OpenWrt SDK 构建当前工作区，在测试路由器 `gate` 上验证后再提交和推送。当前 `gate` 使用 `opkg`，所以开发测试构建 IPK。
-
-在 Linux 或 WSL 的 OpenWrt 24.10 SDK 根目录执行以下命令。把 `theme_repo` 改成本地主题仓库的绝对路径：
+将本目录复制到 LuCI feed：
 
 ```sh
-theme_repo=/path/to/luci-theme-liquidglass
-theme_feed=feeds/luci/themes/luci-theme-appleglass
-./scripts/feeds update -a
-mkdir -p "$theme_feed"
-cp "$theme_repo/Makefile" "$theme_repo/LICENSE" "$theme_feed/"
-for dir in htdocs root ucode; do
-    mkdir -p "$theme_feed/$dir"
-    rsync -a --delete "$theme_repo/$dir/" "$theme_feed/$dir/"
-done
-./scripts/feeds update -i luci
-./scripts/feeds install -p luci luci-theme-appleglass
+cp -r luci-theme-appleglass feeds/luci/themes/
+./scripts/feeds update luci
+./scripts/feeds install luci-theme-appleglass
 make menuconfig
 ```
 
-在 `LuCI > Themes` 中将 `luci-theme-appleglass` 选为模块。每次修改后重新同步主题文件，再构建：
+然后在 `LuCI > Themes` 中选择 `luci-theme-appleglass`，再构建：
 
 ```sh
-make package/luci-theme-appleglass/clean
 make package/luci-theme-appleglass/compile V=s
 ```
-
-在 `bin/packages` 找到生成的 IPK，上传到 `gate:/mnt/sda1` 并从该路径安装：
-
-```sh
-ipk=/path/to/luci-theme-appleglass_VERSION_all.ipk
-remote_ipk="/mnt/sda1/${ipk##*/}"
-scp -O "$ipk" "gate:$remote_ipk"
-ssh gate "opkg install '$remote_ipk'"
-```
-
-重新安装同版本时用 `opkg --force-reinstall install`。安装后打开 LuCI，验证登录页和本次改动涉及的页面。
 
 ## 手动安装（开发测试）
 
