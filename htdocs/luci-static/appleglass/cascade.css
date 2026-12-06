@@ -285,18 +285,32 @@ hr { height: 1px; margin: 20px 0; border: 0; background: var(--ag-line); }
 	border-radius: var(--ag-radius-lg);
 	background: var(--ag-paper);
 }
+fieldset.cbi-section { min-inline-size: 0; border: 0; }
 :is(.cbi-map, #view) > :is(h2, .cbi-map-descr) + :is(.cbi-section, .panel, .well) {
 	margin-block-start: 16px;
 }
 .cbi-section:has(.cbi-dropdown[open]) { z-index: 30; }
-#cbi-shadowsocksr > fieldset.cbi-section:has(> #shadowsocksr_status) {
+.cbi-map > fieldset.cbi-section:has(> p:only-child[id$="_status"]) {
 	inline-size: 100%;
-	min-inline-size: 0;
 	max-inline-size: 100%;
 	padding: 10px 14px;
-	border: 0;
 }
-#cbi-shadowsocksr #shadowsocksr_status { margin: 0; overflow-wrap: anywhere; }
+.cbi-map > fieldset.cbi-section > p:only-child[id$="_status"] { margin: 0; overflow-wrap: anywhere; }
+
+/* OpenClash adds its own panel and button-group borders. */
+body[data-page^="admin-services-openclash"] #maincontent :is(
+	fieldset, .announcement-card, .main-card, .sub-card, .cbi-section-card,
+	.developer-container, .subscription-info-container, .file-info, .stats-section,
+	.myip-content-grid, .myip-check-section, .myip-ip-section, .myip-card-item,
+	.cbi-button-group, .oix-login-box, .mode-tabs, .select-popup,
+	.select-config-section, .select-popup-header, .select-popup-body,
+	.select-popup-footer, .select-popup-status-bar, .cm-editor
+) { border-width: 0; }
+body[data-page^="admin-services-openclash"] #maincontent .cm-editor:focus-within {
+	outline: 2px solid var(--ag-accent);
+	outline-offset: -2px;
+}
+
 .cbi-section > h3, .cbi-section > h4 { padding-bottom: 12px; border-bottom: 1px solid var(--ag-line); }
 .cbi-section-node { min-width: 0; }
 .cbi-value { display: flex; align-items: flex-start; gap: 20px; min-height: 48px; padding: 10px 0; }
