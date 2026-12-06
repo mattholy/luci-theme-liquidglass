@@ -559,6 +559,10 @@ input[disabled], select[disabled], textarea[disabled] { cursor: not-allowed; opa
 	align-items: flex-start;
 	gap: 1rem;
 }
+body[data-page="admin-status-overview"] .network-status-table:has(+ h3) > .ifacebox {
+	outline: 1px solid var(--ag-line);
+	outline-offset: -1px;
+}
 .port-status { border-radius: 9px; }
 .zonebadge { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 9px; border-radius: 10px; }
 
