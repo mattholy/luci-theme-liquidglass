@@ -19,13 +19,17 @@
   </header>
   <aside class="glass-sidebar">
     <ul class="nav" id="topmenu" style="display:block">
-      <li class="active menu-item-status"><a href="#">状态</a>
-        <ul class="dropdown-menu" style="display:block"><li class="active"><a href="#">概览</a></li><li><a href="#">实时图表</a></li><li><a href="#">系统日志</a></li></ul>
+      <li class="active open menu-item-status"><a href="#">状态</a>
+        <ul class="dropdown-menu"><li class="active"><a href="#">概览</a></li><li><a href="#">实时图表</a></li><li><a href="#">系统日志</a></li></ul>
       </li>
       <li class="menu-item-system"><a href="#">系统</a></li>
+      <li class="menu-item-modem"><a href="#">调制解调器</a></li>
       <li class="menu-item-services"><a href="#">服务</a></li>
-      <li class="menu-item-network"><a href="#">网络</a></li>
+      <li class="menu-item-control"><a href="#">管控</a></li>
+      <li class="menu-item-nas"><a href="#">网络存储</a></li>
       <li class="menu-item-vpn"><a href="#">VPN</a></li>
+      <li class="menu-item-network"><a href="#">网络</a></li>
+      <li class="menu-item-logout"><a href="#">退出</a></li>
     </ul>
     <ul class="breadcrumb" id="modemenu" style="display:flex"><li class="active"><a href="#">管理</a></li><li><a href="#">退出</a></li></ul>
   </aside>
@@ -37,16 +41,54 @@
       <p class="cbi-section-descr">路由器运行状态与关键网络信息。</p>
       <div class="cbi-section">
         <h3>设备状态</h3>
-        <div class="table">
-          <div class="tr"><div class="td" data-title="项目">主机名</div><div class="td" data-title="状态"><strong>OpenWrt</strong></div></div>
-          <div class="tr"><div class="td" data-title="项目">运行时间</div><div class="td" data-title="状态">3 天 18 小时 42 分钟</div></div>
-          <div class="tr"><div class="td" data-title="项目">内存</div><div class="td" data-title="状态"><div class="progressbar"><div style="width:62%"><span>62%</span></div></div></div></div>
+        <table class="table"><tbody>
+          <tr class="tr"><td class="td left" width="33%">主机名</td><td class="td left"><strong>OpenWrt</strong></td></tr>
+          <tr class="tr"><td class="td left">运行时间</td><td class="td left">3 天 18 小时 42 分钟</td></tr>
+          <tr class="tr"><td class="td left">内存</td><td class="td left"><div class="cbi-progressbar" title="620 MiB / 1,000 MiB (62%)"><div style="width:62%"></div></div></td></tr>
+        </tbody></table>
+      </div>
+      <div class="cbi-section">
+        <h3>端口状态</h3>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);text-align:center">
+          <div class="ifacebox" style="width:180px">
+            <div class="ifacebox-head">WAN</div>
+            <div class="ifacebox-body">2.5 GbE</div>
+            <div class="ifacebox-head cbi-tooltip-container">wan <span class="cbi-tooltip">连接正常</span></div>
+            <div class="ifacebox-body">已连接</div>
+          </div>
+          <div class="ifacebox" style="width:180px">
+            <div class="ifacebox-head">LAN 1</div>
+            <div class="ifacebox-body">1 GbE</div>
+            <div class="ifacebox-head">lan</div>
+            <div class="ifacebox-body">已连接</div>
+          </div>
+          <div class="ifacebox" style="width:180px">
+            <div class="ifacebox-head">LAN 2</div>
+            <div class="ifacebox-body">未连接</div>
+            <div class="ifacebox-head">lan</div>
+            <div class="ifacebox-body">无流量</div>
+          </div>
         </div>
       </div>
       <div class="cbi-section">
         <h3>网络设置</h3>
         <div class="cbi-value"><label class="cbi-value-title">接口名称</label><div class="cbi-value-field"><input type="text" value="lan"><span class="cbi-value-description">用于本地网络的逻辑接口名称。</span></div></div>
         <div class="cbi-value"><label class="cbi-value-title">协议</label><div class="cbi-value-field"><select><option>静态地址</option><option>DHCP 客户端</option></select></div></div>
+        <div class="cbi-value">
+          <label class="cbi-value-title" id="preview-profile-label">配置方案</label>
+          <div class="cbi-value-field">
+            <div class="cbi-dropdown" id="preview-dropdown" optional tabindex="0" aria-labelledby="preview-profile-label">
+              <ul>
+                <li placeholder>请选择</li>
+                <li data-value="balanced" selected display="0">均衡</li>
+                <li data-value="local">本地优先</li>
+                <li data-value="custom">自定义</li>
+              </ul>
+              <span class="more" tabindex="-1">···</span>
+              <span class="open" tabindex="-1" role="button" aria-label="展开配置方案" aria-expanded="false">▾</span>
+            </div>
+          </div>
+        </div>
         <div class="cbi-value"><label class="cbi-value-title">自动连接</label><div class="cbi-value-field"><input type="checkbox" checked></div></div>
         <div class="cbi-page-actions"><button class="cbi-button cbi-button-reset">重置</button><button class="cbi-button cbi-button-apply">保存并应用</button></div>
       </div>
@@ -73,6 +115,46 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape')
         setMenu(false);
+    });
+
+    const dropdown = document.querySelector('#preview-dropdown');
+    const options = dropdown.querySelector('ul');
+    const opener = dropdown.querySelector('.open');
+    function setDropdown(open) {
+      if (open === dropdown.hasAttribute('open'))
+        return;
+      dropdown.toggleAttribute('open', open);
+      dropdown.parentElement.classList.toggle('cbi-dropdown-open', open);
+      opener.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const preview = options.cloneNode(true);
+        preview.className = 'preview';
+        options.after(preview);
+        options.className = 'dropdown';
+        options.style.top = dropdown.offsetHeight + 'px';
+      } else {
+        dropdown.querySelector('ul.preview').remove();
+        options.className = '';
+        options.style.top = '';
+      }
+    }
+    opener.onclick = () => setDropdown(!dropdown.hasAttribute('open'));
+    options.onclick = event => {
+      const option = event.target.closest('li');
+      if (!option || !dropdown.hasAttribute('open'))
+        return;
+      for (const item of options.children) {
+        item.toggleAttribute('selected', item === option);
+        if (item === option)
+          item.setAttribute('display', '0');
+        else
+          item.removeAttribute('display');
+      }
+      setDropdown(false);
+    };
+    dropdown.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === 'Escape')
+        setDropdown(event.key === 'Enter' && !dropdown.hasAttribute('open'));
     });
   </script>
 </body>

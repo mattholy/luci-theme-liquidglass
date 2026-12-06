@@ -1,7 +1,7 @@
 /* Apple Glass mobile layout — SPDX-License-Identifier: Apache-2.0 */
 
 :root {
-	--ag-topbar: 64px;
+	--ag-topbar: 52px;
 	--ag-sidebar: min(84vw, 310px);
 }
 
@@ -14,7 +14,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 	height: var(--ag-topbar);
 	gap: 10px;
 	padding: 0 12px;
-	border-radius: 20px;
+	border-radius: 17px;
 }
 
 .glass-nav-toggle {
@@ -38,7 +38,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .nav-open .glass-nav-toggle span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
 
 .brand { min-width: 0; gap: 9px; }
-.brand-mark { width: 36px; height: 36px; }
+.brand-mark { width: 32px; height: 32px; }
 .brand-copy strong { max-width: 27vw; font-size: .9rem; }
 .brand-copy small { display: none; }
 .topbar-page { margin-left: auto; text-align: right; }
@@ -52,7 +52,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 	bottom: max(8px, env(safe-area-inset-bottom));
 	left: 8px;
 	width: var(--ag-sidebar);
-	padding-top: 76px;
+	padding-top: calc(var(--ag-topbar) + 14px);
 	border-radius: 24px;
 	visibility: hidden;
 	transform: translateX(calc(-100% - 60px));

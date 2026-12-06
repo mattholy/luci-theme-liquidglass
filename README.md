@@ -6,7 +6,7 @@
 
 - 自适应系统浅色 / 深色模式
 - 无描边的导航玻璃以透明底色、低模糊和局部反光呈现，Chromium 浏览器额外启用轻微的边缘折射
-- 桌面端玻璃侧边栏，移动端抽屉导航
+- 桌面端玻璃侧边栏，移动端抽屉导航，内置 Font Awesome Free 菜单图标
 - 覆盖 LuCI 常用表单、表格、状态卡片、弹窗、标签页和登录页
 - 支持减少动态效果和透明度，提供轻模糊和实色回退样式
 - 面向 ucode LuCI（OpenWrt 24.10 / 25.12 及更新版本）
@@ -85,3 +85,5 @@ Makefile                                       OpenWrt 软件包定义
 ## 许可
 
 Apache License 2.0。模板与菜单结构参考 OpenWrt LuCI 的 `luci-theme-bootstrap`，保留了原始版权声明。
+
+菜单图标来自 [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/solid)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。主题使用 CSS 为原始 SVG 图形着色。
