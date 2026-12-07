@@ -6,8 +6,12 @@ return view.extend({
 	render() {
 		const form = document.querySelector('form');
 		const btn = document.querySelector('button.btn');
+		const deviceName = document.body.dataset.deviceName || 'OpenWrt';
 		const dlg = ui.showModal(
-			_('Welcome back'),
+			[
+				E('span', { class: 'login-orb', 'aria-hidden': 'true' }),
+				E('span', { class: 'login-device-name' }, [ deviceName ]),
+			],
 			Array.from(document.querySelectorAll('section > *')),
 			'login', 'glass-login'
 		);

@@ -8,8 +8,18 @@
 
 {%
 	import { getuid, getspnam } from 'luci.core';
+	import { cursor } from 'uci';
 
 	const boardinfo = ubus.call('system', 'board') ?? {};
+	const themeconfig = cursor().get_all('appleglass', 'global') ?? {};
+	const login_style = themeconfig.login_style == 'sidebar' ? 'sidebar' : 'card';
+	const custom_icon = themeconfig.custom_icon == '1';
+	const wallpaper_ext = (
+		themeconfig.wallpaper_ext == 'png' || themeconfig.wallpaper_ext == 'jpg' ||
+		themeconfig.wallpaper_ext == 'gif' || themeconfig.wallpaper_ext == 'webp'
+	) ? themeconfig.wallpaper_ext : null;
+	const custom_wallpaper = themeconfig.custom_wallpaper == '1' && wallpaper_ext;
+	const asset_version = match(themeconfig.asset_version ?? '', /^[0-9]+$/) ? themeconfig.asset_version : 0;
 
 	http.prepare_content('text/html; charset=UTF-8');
 -%}
@@ -35,7 +45,12 @@
 		<meta name="darkreader-lock">
 		<link rel="stylesheet" href="{{ media }}/cascade.css?v={{ pkgs_update_time }}">
 		<link rel="stylesheet" media="only screen and (max-width: 900px)" href="{{ media }}/mobile.css?v={{ pkgs_update_time }}">
-		<link rel="icon" href="{{ media }}/logo.svg" sizes="any" type="image/svg+xml">
+		{% if (custom_icon): %}
+		<link rel="icon" href="{{ media }}/custom/icon.png?v={{ asset_version }}" sizes="any" type="image/png">
+		<style>.brand-mark,.login-orb{border-radius:24%;background:transparent url("{{ media }}/custom/icon.png?v={{ asset_version }}") center/contain no-repeat}</style>
+		{% else %}
+		<link rel="icon" href="{{ media }}/logo.png?v={{ pkgs_update_time }}" sizes="160x160" type="image/png">
+		{% endif %}
 		<script defer src="{{ media }}/optics.js?v={{ pkgs_update_time }}"></script>
 		{% if (dispatched?.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ dispatched.css }}">
@@ -46,8 +61,8 @@
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
 		<script src="{{ resource }}/cbi.js"></script>
 	</head>
-	<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
-		<div class="glass-wallpaper" aria-hidden="true"></div>
+	<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}"{% if (blank_page): %} data-login-style="{{ login_style }}" data-device-name="{{ entityencode(boardinfo.hostname ?? 'OpenWrt', true) }}"{% endif %}>
+		<div class="glass-wallpaper{% if (custom_wallpaper): %} is-custom{% endif %}"{% if (custom_wallpaper): %} style="--ag-custom-wallpaper:url('{{ media }}/custom/wallpaper.{{ wallpaper_ext }}?v={{ asset_version }}')"{% endif %} aria-hidden="true"></div>
 		{% if (!blank_page): %}
 		<header class="glass-topbar">
 			<button class="glass-nav-toggle" type="button" aria-label="{{ _('Toggle navigation') }}" aria-controls="topmenu" aria-expanded="false">

@@ -110,6 +110,14 @@ input[type="text"], input[type="password"], input[type="email"], input[type="num
 .modal > h4 { padding: 17px 18px; }
 .modal > *:not(h4) { margin-right: 16px; margin-left: 16px; }
 .modal.glass-login { top: 50%; left: 50%; width: min(calc(100vw - 20px), 420px); transform: translate(-50%, -50%); }
+body[data-login-style="sidebar"] .modal.glass-login {
+	top: max(8px, env(safe-area-inset-top));
+	bottom: max(8px, env(safe-area-inset-bottom));
+	left: 8px;
+	width: min(92vw, 420px);
+	max-height: none;
+	transform: none;
+}
 .glass-login > h4 { padding: 22px 22px 14px; }
 .glass-login form { margin: 0 22px; }
 .glass-login > .btn { width: calc(100% - 44px); margin: 14px 22px 22px; }

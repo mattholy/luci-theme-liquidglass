@@ -1,0 +1,4 @@
+config global 'global'
+	option login_style 'card'
+	option custom_wallpaper '0'
+	option custom_icon '0'

@@ -1,0 +1,95 @@
+#!/bin/sh
+
+set -eu
+
+package='luci-theme-appleglass'
+repo='mattholy/luci-theme-liquidglass'
+asset_dir='/www/luci-static/appleglass/custom'
+icon_upload='/tmp/appleglass-icon.upload'
+wallpaper_upload='/tmp/appleglass-wallpaper.upload'
+
+fail() {
+	echo "$*" >&2
+	exit 1
+}
+
+file_size() {
+	wc -c < "$1" | tr -d ' '
+}
+
+file_magic() {
+	hexdump -n 12 -v -e '1/1 "%02x"' "$1"
+}
+
+touch_config() {
+	uci -q set appleglass.global.asset_version="$(date +%s)"
+	uci commit appleglass
+}
+
+case "${1:-}" in
+	version)
+		if command -v opkg >/dev/null 2>&1; then
+			opkg status "$package" 2>/dev/null | sed -n 's/^Version: //p' | head -n1
+		elif command -v apk >/dev/null 2>&1; then
+			apk info -e "$package" >/dev/null 2>&1 && apk info "$package" | head -n1 | sed "s/^${package}-//"
+		fi
+		;;
+	check-update)
+		tmp="$(mktemp)"
+		trap 'rm -f "$tmp"' EXIT
+		if command -v uclient-fetch >/dev/null 2>&1; then
+			uclient-fetch -q -T 8 -O "$tmp" "https://api.github.com/repos/$repo/releases/latest" || fail '无法连接 GitHub Releases。'
+		else
+			wget -q -T 8 -O "$tmp" "https://api.github.com/repos/$repo/releases/latest" || fail '无法连接 GitHub Releases。'
+		fi
+		jsonfilter -i "$tmp" -e '@.tag_name' | head -n1
+		;;
+	apply-icon)
+		[ -f "$icon_upload" ] && [ ! -L "$icon_upload" ] || fail '没有收到图标文件。'
+		trap 'rm -f "$icon_upload"' EXIT
+		[ "$(file_size "$icon_upload")" -le 1048576 ] || fail '图标不能超过 1 MiB。'
+		case "$(file_magic "$icon_upload")" in
+			89504e470d0a1a0a*) ;;
+			*) fail '图标必须是 PNG 文件。' ;;
+		esac
+		mkdir -p "$asset_dir"
+		mv "$icon_upload" "$asset_dir/icon.png"
+		chmod 0644 "$asset_dir/icon.png"
+		uci -q set appleglass.global.custom_icon='1'
+		touch_config
+		;;
+	apply-wallpaper)
+		[ -f "$wallpaper_upload" ] && [ ! -L "$wallpaper_upload" ] || fail '没有收到壁纸文件。'
+		trap 'rm -f "$wallpaper_upload"' EXIT
+		[ "$(file_size "$wallpaper_upload")" -le 8388608 ] || fail '壁纸不能超过 8 MiB。'
+		magic="$(file_magic "$wallpaper_upload")"
+		case "$magic" in
+			89504e470d0a1a0a*) ext='png' ;;
+			ffd8ff*) ext='jpg' ;;
+			474946383761*|474946383961*) ext='gif' ;;
+			52494646????????57454250*) ext='webp' ;;
+			*) fail '壁纸必须是 PNG、JPEG、GIF 或 WebP 文件。' ;;
+		esac
+		mkdir -p "$asset_dir"
+		rm -f "$asset_dir"/wallpaper.png "$asset_dir"/wallpaper.jpg "$asset_dir"/wallpaper.gif "$asset_dir"/wallpaper.webp
+		mv "$wallpaper_upload" "$asset_dir/wallpaper.$ext"
+		chmod 0644 "$asset_dir/wallpaper.$ext"
+		uci -q set appleglass.global.wallpaper_ext="$ext"
+		uci -q set appleglass.global.custom_wallpaper='1'
+		touch_config
+		;;
+	reset-icon)
+		rm -f "$asset_dir/icon.png"
+		uci -q set appleglass.global.custom_icon='0'
+		touch_config
+		;;
+	reset-wallpaper)
+		rm -f "$asset_dir"/wallpaper.png "$asset_dir"/wallpaper.jpg "$asset_dir"/wallpaper.gif "$asset_dir"/wallpaper.webp
+		uci -q set appleglass.global.custom_wallpaper='0'
+		uci -q delete appleglass.global.wallpaper_ext || true
+		touch_config
+		;;
+	*)
+		fail '不支持的操作。'
+		;;
+esac

@@ -1,6 +1,6 @@
-# LuCI Apple Glass
+# LuCI 液态玻璃
 
-一个面向现代 OpenWrt LuCI 的液态玻璃主题。它使用原生 CSS 和少量 LuCI JavaScript，不依赖外部字体、CDN 或运行时网络请求。
+一个面向现代 OpenWrt LuCI 的液态玻璃主题。它使用原生 CSS 和少量 LuCI JavaScript，页面资源由路由器本地提供。
 
 ## 特性
 
@@ -8,6 +8,7 @@
 - 无描边的导航玻璃以透明底色、低模糊和局部反光呈现，Chromium 浏览器额外启用轻微的边缘折射
 - 桌面端玻璃侧边栏，移动端抽屉导航，内置 Font Awesome Free 菜单图标
 - 覆盖 LuCI 常用表单、表格、状态卡片、弹窗、标签页和登录页
+- 在「系统 → 液态玻璃」切换登录页布局、上传壁纸和统一图标，以及检查 GitHub Release
 - 支持减少动态效果和透明度，提供轻模糊和实色回退样式
 - 面向 ucode LuCI（OpenWrt 24.10 / 25.12 及更新版本）
 

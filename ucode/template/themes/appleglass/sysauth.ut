@@ -2,10 +2,6 @@
 {% include('header', { blank_page: true }) %}
 <section hidden>
 	<form method="post" class="cbi-map">
-		<div class="login-heading">
-			<span class="login-orb" aria-hidden="true"></span>
-			<p>{{ _('OpenWrt Administration') }}</p>
-		</div>
 		<div class="cbi-section"><div class="cbi-section-node">
 			<div class="cbi-value">
 				<label class="cbi-value-title" for="luci_username">{{ _('Username') }}</label>

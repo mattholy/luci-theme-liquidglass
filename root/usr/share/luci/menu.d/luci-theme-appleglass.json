@@ -1,0 +1,13 @@
+{
+	"admin/system/liquidglass": {
+		"title": "液态玻璃",
+		"order": 90,
+		"action": {
+			"type": "view",
+			"path": "appleglass/config"
+		},
+		"depends": {
+			"acl": [ "luci-theme-appleglass" ]
+		}
+	}
+}
