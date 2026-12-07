@@ -25,10 +25,6 @@
 
 普通推送不触发打包。在 **Actions → Build OpenWrt packages → Run workflow** 可手动构建，产物可在对应运行记录的 **Artifacts** 下载。
 
-### 从旧包名迁移
-
-新包名为 `luci-theme-liquidglass`，包管理器会把它视为独立的包。已有安装时，先备份旧主题的 UCI 配置和自定义图片，将 LuCI 切回设备自带主题，再卸载旧包并安装新包。需要沿用原设置时，可把备份的配置恢复至 `/etc/config/liquidglass`，自定义图片恢复至 `/www/luci-static/liquidglass/custom/`。
-
 ## 在 OpenWrt 源码中构建
 
 将本目录复制到 LuCI feed：
