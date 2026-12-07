@@ -15,20 +15,20 @@
 				return;
 
 			const bounds = surface.getBoundingClientRect();
-			surface.style.setProperty('--ag-light-x', (event.clientX - bounds.left) + 'px');
-			surface.style.setProperty('--ag-light-y', (event.clientY - bounds.top) + 'px');
+			surface.style.setProperty('--lg-light-x', (event.clientX - bounds.left) + 'px');
+			surface.style.setProperty('--lg-light-y', (event.clientY - bounds.top) + 'px');
 		}, { passive: true });
 
 		surface.addEventListener('pointerleave', () => {
-			surface.style.removeProperty('--ag-light-x');
-			surface.style.removeProperty('--ag-light-y');
+			surface.style.removeProperty('--lg-light-x');
+			surface.style.removeProperty('--lg-light-y');
 		});
 	}
 
 	// Blink composites SVG displacement filters on backdrops. Keep the CSS
 	// bevel and light blur on engines that can't render this step.
 	if (!/\b(?:Chrome|Chromium)\//.test(navigator.userAgent) ||
-	    !CSS.supports('backdrop-filter', 'url("#ag-lens")') ||
+	    !CSS.supports('backdrop-filter', 'url("#lg-lens")') ||
 	    typeof ResizeObserver !== 'function')
 		return;
 
@@ -85,7 +85,7 @@
 	document.body.appendChild(svg);
 
 	for (const [index, surface] of Array.from(surfaces).entries()) {
-		const id = 'ag-lens-' + index;
+		const id = 'lg-lens-' + index;
 		const filter = svgNode('filter', {
 			id, x: 0, y: 0, width: 1, height: 1, 'color-interpolation-filters': 'sRGB',
 		});
@@ -98,7 +98,7 @@
 		let previousSize;
 		function updateLens() {
 			if (reducedTransparency.matches) {
-				surface.style.removeProperty('--ag-refraction');
+				surface.style.removeProperty('--lg-refraction');
 				return;
 			}
 			const width = surface.offsetWidth;
@@ -114,7 +114,7 @@
 				map.setAttribute('href', drawMap(width, height, radius));
 				previousSize = size;
 			}
-			surface.style.setProperty('--ag-refraction', 'url("#' + id + '") blur(2px)');
+			surface.style.setProperty('--lg-refraction', 'url("#' + id + '") blur(2px)');
 		}
 		new ResizeObserver(updateLens).observe(surface);
 		reducedTransparency.addEventListener('change', updateLens);

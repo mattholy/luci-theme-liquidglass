@@ -4,10 +4,10 @@
 		"order": 90,
 		"action": {
 			"type": "view",
-			"path": "appleglass/config"
+			"path": "liquidglass/config"
 		},
 		"depends": {
-			"acl": [ "luci-theme-appleglass" ]
+			"acl": [ "luci-theme-liquidglass" ]
 		}
 	}
 }

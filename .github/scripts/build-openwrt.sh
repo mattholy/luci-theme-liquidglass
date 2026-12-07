@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo=$(git rev-parse --show-toplevel)
-package=luci-theme-appleglass
+package=luci-theme-liquidglass
 tag=${RELEASE_TAG:-}
 if [[ $tag =~ ^v?([0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?)$ ]]; then
     export LIQUIDGLASS_PACKAGE_VERSION=${BASH_REMATCH[1]}
@@ -44,7 +44,7 @@ cat > .config <<'EOF'
 # CONFIG_ALL is not set
 # CONFIG_ALL_KMODS is not set
 # CONFIG_ALL_NONSHARED is not set
-CONFIG_PACKAGE_luci-theme-appleglass=m
+CONFIG_PACKAGE_luci-theme-liquidglass=m
 EOF
 make defconfig
 grep -Fx "CONFIG_PACKAGE_${package}=m" .config

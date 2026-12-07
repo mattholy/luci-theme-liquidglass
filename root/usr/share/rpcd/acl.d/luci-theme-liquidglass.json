@@ -1,0 +1,26 @@
+{
+	"luci-theme-liquidglass": {
+		"description": "Grant access to Liquid Glass theme settings",
+		"read": {
+			"ubus": { "file": [ "exec" ] },
+			"file": {
+				"/usr/libexec/liquidglass-config version": [ "exec" ],
+				"/usr/libexec/liquidglass-config check-update": [ "exec" ]
+			},
+			"uci": [ "liquidglass" ]
+		},
+		"write": {
+			"ubus": { "file": [ "exec" ] },
+			"cgi-io": [ "upload" ],
+			"file": {
+				"/tmp/liquidglass-icon.upload": [ "write" ],
+				"/tmp/liquidglass-wallpaper.upload": [ "write" ],
+				"/usr/libexec/liquidglass-config apply-icon": [ "exec" ],
+				"/usr/libexec/liquidglass-config apply-wallpaper": [ "exec" ],
+				"/usr/libexec/liquidglass-config reset-icon": [ "exec" ],
+				"/usr/libexec/liquidglass-config reset-wallpaper": [ "exec" ]
+			},
+			"uci": [ "liquidglass" ]
+		}
+	}
+}

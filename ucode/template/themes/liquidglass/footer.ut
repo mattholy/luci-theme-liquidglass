@@ -8,7 +8,7 @@
 				{% if (lua_active): %}<span aria-hidden="true">·</span> {{ _('Lua compatibility mode active') }}{% endif %}
 			</span>
 		</footer>
-		<script>L.require('menu-appleglass')</script>
+		<script>L.require('menu-liquidglass')</script>
 		{% endif %}
 	</body>
 </html>

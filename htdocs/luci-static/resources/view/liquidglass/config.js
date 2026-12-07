@@ -5,10 +5,10 @@
 'require uci';
 'require view';
 
-const HELPER = '/usr/libexec/appleglass-config';
-const ICON_UPLOAD = '/tmp/appleglass-icon.upload';
-const WALLPAPER_UPLOAD = '/tmp/appleglass-wallpaper.upload';
-const ASSETS = '/luci-static/appleglass';
+const HELPER = '/usr/libexec/liquidglass-config';
+const ICON_UPLOAD = '/tmp/liquidglass-icon.upload';
+const WALLPAPER_UPLOAD = '/tmp/liquidglass-wallpaper.upload';
+const ASSETS = '/luci-static/liquidglass';
 const RELEASE_URL = 'https://github.com/mattholy/luci-theme-liquidglass/releases/latest';
 
 function cleanVersion(value) {
@@ -16,7 +16,7 @@ function cleanVersion(value) {
 }
 
 function assetVersion() {
-	const version = uci.get('appleglass', 'global', 'asset_version');
+	const version = uci.get('liquidglass', 'global', 'asset_version');
 	return /^\d+$/.test(version) ? version : '0';
 }
 
@@ -31,7 +31,7 @@ return view.extend({
 	load() {
 		document.head.appendChild(E('link', { rel: 'stylesheet', href: ASSETS + '/config.css' }));
 		return Promise.all([
-			uci.load('appleglass'),
+			uci.load('liquidglass'),
 			L.resolveDefault(runHelper('version'), ''),
 		]);
 	},
@@ -84,15 +84,15 @@ return view.extend({
 
 	renderUpdateCard() {
 		const latestNode = E('dd', {}, [ _('尚未检查') ]);
-		const statusNode = E('p', { class: 'appleglass-settings-status' }, [ _('点击按钮后通过 GitHub Releases 检查。') ]);
+		const statusNode = E('p', { class: 'liquidglass-settings-status' }, [ _('点击按钮后通过 GitHub Releases 检查。') ]);
 
-		return E('section', { class: 'cbi-section appleglass-settings-card' }, [
+		return E('section', { class: 'cbi-section liquidglass-settings-card' }, [
 			E('h3', {}, [ _('主题更新') ]),
-			E('dl', { class: 'appleglass-version-list' }, [
+			E('dl', { class: 'liquidglass-version-list' }, [
 				E('dt', {}, [ _('当前版本') ]), E('dd', {}, [ this.currentVersion ]),
 				E('dt', {}, [ _('最新稳定版') ]), latestNode,
 			]),
-			E('div', { class: 'appleglass-settings-actions' }, [
+			E('div', { class: 'liquidglass-settings-actions' }, [
 				E('button', { class: 'btn cbi-button cbi-button-action', click: this.handleCheckUpdate.bind(this, statusNode, latestNode) }, [ _('检查更新') ]),
 				E('a', { class: 'btn cbi-button', href: RELEASE_URL, target: '_blank', rel: 'noreferrer' }, [ _('查看发布页') ]),
 			]),
@@ -101,16 +101,16 @@ return view.extend({
 	},
 
 	renderIconCard() {
-		const enabled = uci.get('appleglass', 'global', 'custom_icon') === '1';
+		const enabled = uci.get('liquidglass', 'global', 'custom_icon') === '1';
 		const source = enabled
 			? ASSETS + '/custom/icon.png?v=' + assetVersion()
 			: ASSETS + '/logo.png';
 
-		return E('section', { class: 'cbi-section appleglass-settings-card' }, [
+		return E('section', { class: 'cbi-section liquidglass-settings-card' }, [
 			E('h3', {}, [ _('统一图标') ]),
-			E('p', { class: 'appleglass-settings-note' }, [ _('上传一张 PNG，同时用于网页图标、主界面左上角和登录页 Logo。最大 1 MiB。') ]),
-			E('div', { class: 'appleglass-asset-preview' }, [ E('img', { src: source, alt: _('当前图标') }) ]),
-			E('div', { class: 'appleglass-settings-actions' }, [
+			E('p', { class: 'liquidglass-settings-note' }, [ _('上传一张 PNG，同时用于网页图标、主界面左上角和登录页 Logo。最大 1 MiB。') ]),
+			E('div', { class: 'liquidglass-asset-preview' }, [ E('img', { src: source, alt: _('当前图标') }) ]),
+			E('div', { class: 'liquidglass-settings-actions' }, [
 				E('button', { class: 'btn cbi-button cbi-button-action', click: this.handleUpload.bind(this, 'icon') }, [ _('上传 PNG…') ]),
 				E('button', { class: 'btn cbi-button cbi-button-negative', disabled: !enabled, click: this.handleReset.bind(this, 'icon') }, [ _('恢复默认') ]),
 			]),
@@ -118,18 +118,18 @@ return view.extend({
 	},
 
 	renderWallpaperCard() {
-		const extension = uci.get('appleglass', 'global', 'wallpaper_ext');
+		const extension = uci.get('liquidglass', 'global', 'wallpaper_ext');
 		const uploaded = [ 'png', 'jpg', 'gif', 'webp' ].includes(extension);
-		const enabled = uploaded && uci.get('appleglass', 'global', 'custom_wallpaper') === '1';
+		const enabled = uploaded && uci.get('liquidglass', 'global', 'custom_wallpaper') === '1';
 		const style = enabled
 			? 'background-image:url("' + ASSETS + '/custom/wallpaper.' + extension + '?v=' + assetVersion() + '")'
 			: '';
 
-		return E('section', { class: 'cbi-section appleglass-settings-card' }, [
+		return E('section', { class: 'cbi-section liquidglass-settings-card' }, [
 			E('h3', {}, [ _('自定义壁纸') ]),
-			E('p', { class: 'appleglass-settings-note' }, [ _('支持 PNG、JPEG、GIF 和 WebP，最大 8 MiB；上传后应用到登录页和管理界面。') ]),
-			E('div', { class: 'appleglass-asset-preview appleglass-wallpaper-preview', style }, [ enabled ? '' : _('当前使用主题默认背景') ]),
-			E('div', { class: 'appleglass-settings-actions' }, [
+			E('p', { class: 'liquidglass-settings-note' }, [ _('支持 PNG、JPEG、GIF 和 WebP，最大 8 MiB；上传后应用到登录页和管理界面。') ]),
+			E('div', { class: 'liquidglass-asset-preview liquidglass-wallpaper-preview', style }, [ enabled ? '' : _('当前使用主题默认背景') ]),
+			E('div', { class: 'liquidglass-settings-actions' }, [
 				E('button', { class: 'btn cbi-button cbi-button-action', click: this.handleUpload.bind(this, 'wallpaper') }, [ _('上传壁纸…') ]),
 				E('button', { class: 'btn cbi-button cbi-button-negative', disabled: !uploaded, click: this.handleReset.bind(this, 'wallpaper') }, [ _('恢复默认') ]),
 			]),
@@ -139,7 +139,7 @@ return view.extend({
 	render(data) {
 		this.currentVersion = data[1] || _('未知');
 
-		const map = new form.Map('appleglass');
+		const map = new form.Map('liquidglass');
 		const section = map.section(form.NamedSection, 'global', 'global', _('主题配置'));
 		let option = section.option(form.ListValue, 'login_style', _('登录页布局'), _('选择左侧栏或居中的紧凑玻璃卡片，下次打开登录页时生效。'));
 		option.value('sidebar', _('侧栏'));
@@ -152,10 +152,10 @@ return view.extend({
 		option.rmempty = false;
 
 		return map.render().then((mapNode) => E('div', { class: 'cbi-map' }, [
-			E('div', { class: 'appleglass-settings-intro' }, [
+			E('div', { class: 'liquidglass-settings-intro' }, [
 				E('h2', {}, [ _('液态玻璃') ]),
 			]),
-			E('div', { class: 'appleglass-settings-grid' }, [ this.renderUpdateCard(), this.renderIconCard(), this.renderWallpaperCard() ]),
+			E('div', { class: 'liquidglass-settings-grid' }, [ this.renderUpdateCard(), this.renderIconCard(), this.renderWallpaperCard() ]),
 			mapNode,
 		]));
 	},

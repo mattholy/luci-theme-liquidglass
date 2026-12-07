@@ -2,11 +2,11 @@
 
 set -eu
 
-package='luci-theme-appleglass'
+package='luci-theme-liquidglass'
 repo='mattholy/luci-theme-liquidglass'
-asset_dir='/www/luci-static/appleglass/custom'
-icon_upload='/tmp/appleglass-icon.upload'
-wallpaper_upload='/tmp/appleglass-wallpaper.upload'
+asset_dir='/www/luci-static/liquidglass/custom'
+icon_upload='/tmp/liquidglass-icon.upload'
+wallpaper_upload='/tmp/liquidglass-wallpaper.upload'
 
 fail() {
 	echo "$*" >&2
@@ -22,8 +22,8 @@ file_magic() {
 }
 
 touch_config() {
-	uci -q set appleglass.global.asset_version="$(date +%s)"
-	uci commit appleglass
+	uci -q set liquidglass.global.asset_version="$(date +%s)"
+	uci commit liquidglass
 }
 
 case "${1:-}" in
@@ -55,7 +55,7 @@ case "${1:-}" in
 		mkdir -p "$asset_dir"
 		mv "$icon_upload" "$asset_dir/icon.png"
 		chmod 0644 "$asset_dir/icon.png"
-		uci -q set appleglass.global.custom_icon='1'
+		uci -q set liquidglass.global.custom_icon='1'
 		touch_config
 		;;
 	apply-wallpaper)
@@ -74,19 +74,19 @@ case "${1:-}" in
 		rm -f "$asset_dir"/wallpaper.png "$asset_dir"/wallpaper.jpg "$asset_dir"/wallpaper.gif "$asset_dir"/wallpaper.webp
 		mv "$wallpaper_upload" "$asset_dir/wallpaper.$ext"
 		chmod 0644 "$asset_dir/wallpaper.$ext"
-		uci -q set appleglass.global.wallpaper_ext="$ext"
-		uci -q set appleglass.global.custom_wallpaper='1'
+		uci -q set liquidglass.global.wallpaper_ext="$ext"
+		uci -q set liquidglass.global.custom_wallpaper='1'
 		touch_config
 		;;
 	reset-icon)
 		rm -f "$asset_dir/icon.png"
-		uci -q set appleglass.global.custom_icon='0'
+		uci -q set liquidglass.global.custom_icon='0'
 		touch_config
 		;;
 	reset-wallpaper)
 		rm -f "$asset_dir"/wallpaper.png "$asset_dir"/wallpaper.jpg "$asset_dir"/wallpaper.gif "$asset_dir"/wallpaper.webp
-		uci -q set appleglass.global.custom_wallpaper='0'
-		uci -q delete appleglass.global.wallpaper_ext || true
+		uci -q set liquidglass.global.custom_wallpaper='0'
+		uci -q delete liquidglass.global.wallpaper_ext || true
 		touch_config
 		;;
 	*)

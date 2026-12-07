@@ -25,21 +25,25 @@
 
 普通推送不触发打包。在 **Actions → Build OpenWrt packages → Run workflow** 可手动构建，产物可在对应运行记录的 **Artifacts** 下载。
 
+### 从旧包名迁移
+
+新包名为 `luci-theme-liquidglass`，包管理器会把它视为独立的包。已有安装时，先备份旧主题的 UCI 配置和自定义图片，将 LuCI 切回设备自带主题，再卸载旧包并安装新包。需要沿用原设置时，可把备份的配置恢复至 `/etc/config/liquidglass`，自定义图片恢复至 `/www/luci-static/liquidglass/custom/`。
+
 ## 在 OpenWrt 源码中构建
 
 将本目录复制到 LuCI feed：
 
 ```sh
-cp -r luci-theme-appleglass feeds/luci/themes/
+cp -r luci-theme-liquidglass feeds/luci/themes/
 ./scripts/feeds update luci
-./scripts/feeds install luci-theme-appleglass
+./scripts/feeds install luci-theme-liquidglass
 make menuconfig
 ```
 
-然后在 `LuCI > Themes` 中选择 `luci-theme-appleglass`，再构建：
+然后在 `LuCI > Themes` 中选择 `luci-theme-liquidglass`，再构建：
 
 ```sh
-make package/luci-theme-appleglass/compile V=s
+make package/luci-theme-liquidglass/compile V=s
 ```
 
 ## 手动安装（开发测试）
@@ -55,8 +59,8 @@ root/*    -> /
 然后执行：
 
 ```sh
-uci set luci.themes.AppleGlass='/luci-static/appleglass'
-uci set luci.main.mediaurlbase='/luci-static/appleglass'
+uci set luci.themes.LiquidGlass='/luci-static/liquidglass'
+uci set luci.main.mediaurlbase='/luci-static/liquidglass'
 uci commit luci
 rm -f /tmp/luci-indexcache*
 /etc/init.d/uhttpd restart
@@ -72,9 +76,9 @@ uci commit luci
 ## 目录结构
 
 ```text
-htdocs/luci-static/appleglass/                 CSS、图标与玻璃效果脚本
+htdocs/luci-static/liquidglass/                 CSS、图标与玻璃效果脚本
 htdocs/luci-static/resources/                  菜单和登录视图脚本
-ucode/template/themes/appleglass/              LuCI 页面模板
+ucode/template/themes/liquidglass/              LuCI 页面模板
 root/etc/uci-defaults/                         主题注册脚本
 Makefile                                       OpenWrt 软件包定义
 ```

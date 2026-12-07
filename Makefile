@@ -2,7 +2,7 @@
 
 include $(TOPDIR)/rules.mk
 
-LUCI_NAME:=luci-theme-appleglass
+LUCI_NAME:=luci-theme-liquidglass
 LUCI_TITLE:=Liquid Glass Theme
 LUCI_DEPENDS:=+luci-base
 LUCI_DESCRIPTION:=A responsive liquid-glass theme for the LuCI web interface.
@@ -13,21 +13,21 @@ PKG_VERSION:=$(LIQUIDGLASS_PACKAGE_VERSION)
 endif
 
 PKG_LICENSE:=Apache-2.0
-PKG_MAINTAINER:=Apple Glass Theme contributors
+PKG_MAINTAINER:=Liquid Glass Theme contributors
 
-define Build/Prepare/luci-theme-appleglass
-	chmod 0755 $(PKG_BUILD_DIR)/root/usr/libexec/appleglass-config
-	chmod 0644 $(PKG_BUILD_DIR)/root/etc/config/appleglass
+define Build/Prepare/luci-theme-liquidglass
+	chmod 0755 $(PKG_BUILD_DIR)/root/usr/libexec/liquidglass-config
+	chmod 0644 $(PKG_BUILD_DIR)/root/etc/config/liquidglass
 endef
 
-define Package/luci-theme-appleglass/conffiles
-/etc/config/appleglass
+define Package/luci-theme-liquidglass/conffiles
+/etc/config/liquidglass
 endef
 
-define Package/luci-theme-appleglass/postrm
+define Package/luci-theme-liquidglass/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] || {
-	uci -q delete luci.themes.AppleGlass
+	uci -q delete luci.themes.LiquidGlass
 	uci commit luci
 }
 endef

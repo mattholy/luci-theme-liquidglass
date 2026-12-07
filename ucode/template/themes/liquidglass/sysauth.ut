@@ -27,5 +27,5 @@
 	{% elif (fuser): %}<div class="alert-message error">{{ _('Invalid username and/or password! Please try again.') }}</div>{% endif %}
 	<button class="btn cbi-button-positive important">{{ _('Log in') }}</button>
 </section>
-<div id="view"><div class="spinning">{{ _('Loading view…') }}</div><script>L.require('ui').then(function(ui) { ui.instantiateView('appleglass.sysauth'); });</script></div>
+<div id="view"><div class="spinning">{{ _('Loading view…') }}</div><script>L.require('ui').then(function(ui) { ui.instantiateView('liquidglass.sysauth'); });</script></div>
 {% include('footer', { blank_page: true }) %}
