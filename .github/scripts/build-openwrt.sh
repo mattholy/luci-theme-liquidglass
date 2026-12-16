@@ -3,14 +3,22 @@ set -euo pipefail
 
 repo=$(git rev-parse --show-toplevel)
 package=luci-theme-liquidglass
-tag=${RELEASE_TAG:-}
-if [[ $tag =~ ^v?([0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?)$ ]]; then
-    export LIQUIDGLASS_PACKAGE_VERSION=${BASH_REMATCH[1]}
-else
-    commit_time=$(git -C "$repo" show -s --format=%ct HEAD)
-    LIQUIDGLASS_PACKAGE_VERSION=$(date -u -d "@$commit_time" '+0.%Y%m%d.%H%M%S')
-    export LIQUIDGLASS_PACKAGE_VERSION
+version=${RELEASE_TAG:-${DEV_VERSION:-}}
+suffix='(\.(0[1-9]|[1-9][0-9]+))?'
+if [[ -z ${RELEASE_TAG:-} ]]; then
+    suffix='\.dev(0[1-9]|[1-9][0-9]+)'
 fi
+if [[ ! $version =~ ^v([0-9]{4})\.([0-9]{2})\.([0-9]{2})${suffix}$ ]]; then
+    echo 'Expected vYYYY.MM.DD or vYYYY.MM.DD.01 for releases, vYYYY.MM.DD.dev01 for internal builds' >&2
+    exit 1
+fi
+date -d "${BASH_REMATCH[1]}-${BASH_REMATCH[2]}-${BASH_REMATCH[3]}" >/dev/null
+LIQUIDGLASS_PACKAGE_VERSION=${version#v}
+if [[ $PACKAGE_FORMAT == apk && $version == *.dev* ]]; then
+    # APK uses a named prerelease suffix instead of a dotted dev component.
+    LIQUIDGLASS_PACKAGE_VERSION=${LIQUIDGLASS_PACKAGE_VERSION/.dev/_alpha}
+fi
+export LIQUIDGLASS_PACKAGE_VERSION
 
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/liquidglass-sdk.XXXXXXXX")
 sdk="openwrt-sdk-${OPENWRT_VERSION}-x86-64_gcc-${SDK_GCC_VERSION}_musl.Linux-x86_64.tar.zst"

@@ -4,6 +4,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      dev_version:
+        description: 'Internal version (vYYYY.MM.DD.dev01, vYYYY.MM.DD.dev02, …)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -48,12 +53,13 @@ jobs:
           FEEDS_SHA256: ${{ matrix.feeds_sha256 }}
           PACKAGE_FORMAT: ${{ matrix.format }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DEV_VERSION: ${{ inputs.dev_version }}
           PACKAGE_OUTPUT: ${{ runner.temp }}/openwrt-packages
         run: bash .github/scripts/build-openwrt.sh
 
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: openwrt-${{ matrix.openwrt }}-${{ matrix.format }}
+          name: openwrt-${{ matrix.openwrt }}-${{ matrix.format }}-${{ github.event.release.tag_name || inputs.dev_version }}
           path: ${{ runner.temp }}/openwrt-packages/*.${{ matrix.format }}
           if-no-files-found: error
 

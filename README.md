@@ -21,9 +21,9 @@
 | 25.12 | 25.12.6 | `.apk` |
 | 24.10 | 24.10.8 | `.ipk` |
 
-本主题只有静态资源和 ucode 模板，包的架构为 `noarch` 或 `all`。请按路由器的 OpenWrt 系列选择格式。建议使用 `v1.2.3` 形式的 Release 标签，包版本会取标签的数字部分。其他标签及测试构建使用提交的 UTC 时间作为包版本。
+本主题只有静态资源和 ucode 模板，包的架构为 `noarch` 或 `all`。请按路由器的 OpenWrt 系列选择格式。每日首个 Release 使用 `vYYYY.MM.DD`，同日再次发布依次追加 `.01`、`.02`。正式包版本取标签的数字部分。
 
-普通推送不触发打包。在 **Actions → Build OpenWrt packages → Run workflow** 可手动构建，产物可在对应运行记录的 **Artifacts** 下载。
+普通推送不触发打包。在 **Actions → Build OpenWrt packages → Run workflow** 中输入测试版本号 `vYYYY.MM.DD.dev01`，同日后续测试依次使用 `.dev02`、`.dev03`。测试序号与正式发布独立。产物可在对应运行记录的 **Artifacts** 下载。APK 包内使用对应的预发布后缀 `_alpha01`，IPK 保留 `.dev01`。
 
 ## 在 OpenWrt 源码中构建
 
